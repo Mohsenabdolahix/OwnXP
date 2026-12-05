@@ -1,0 +1,16 @@
+/app.html
+/team.html
+/deliverables/
+/dist/
+/build/
+__pycache__/
+*.exe
+*.db
+*.db-*
+*.sqlite*
+*.log
+.env
+.env.*
+/data/
+/backups/
+/workspace.json

@@ -1,0 +1,14 @@
+/* Additive mode overlay. No changes to the existing theme preference or font choice. */
+.ox-modebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.ox-mode-label,.ox-kicker{font-size:11px;letter-spacing:.13em;font-weight:700;color:var(--muted)}
+.ox-mode-btn{border:1px solid transparent;border-radius:8px;padding:6px 12px;color:var(--ink);background:transparent;cursor:pointer}
+.ox-mode-btn[aria-pressed=true]{border-color:var(--accent);background:var(--accentbg);font-weight:700}
+.ox-mode-btn:focus-visible,.ox-brief button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.ox-brief{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px;margin-bottom:20px;border-radius:16px;border:1px solid var(--line);color:#fff;background:#172b30}
+.ox-brief h2{margin:8px 0;font-size:clamp(19px,2.1vw,28px)}.ox-brief p{margin:6px 0 10px;color:#d4e4e6}.ox-target{display:block;font-size:15px;overflow-wrap:anywhere}.ox-brief .ox-kicker{color:#d4e4e6}
+body[data-ox-experience=beast] .ox-brief{background:radial-gradient(ellipse at 85% 0%,#8c311c 0%,transparent 55%),linear-gradient(120deg,#17161e,#311b1c);border-color:#a85333;box-shadow:0 12px 35px #220a0a44}
+body[data-ox-experience=beast] .ox-mode-btn[aria-pressed=true]{background:#8c311c;color:#fff;border-color:#ed9466}
+body[data-ox-experience=zen] .ox-brief{background:linear-gradient(135deg,#102c29,#29534c);border-color:#77a597}
+body[data-ox-experience=zen] .ox-mode-btn[aria-pressed=true]{background:#24564c;color:#fff;border-color:#86c2ac}
+body[data-ox-experience=zen] .cc-core *,body[data-ox-experience=zen] .cc-stage:before{animation:none!important}
+@media(max-width:600px){.ox-brief{align-items:flex-start;flex-direction:column;padding:16px}.ox-modebar{margin-bottom:12px}.ox-mode-btn{padding:7px 10px}}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "projects": [],
+  "milestones": [],
+  "tasks": [],
+  "notes": [],
+  "source": {},
+  "settings": {
+    "theme": "dark",
+    "appearance": {
+      "theme": "command",
+      "font": "vazir",
+      "size": 16,
+      "density": "comfortable",
+      "effects": "cinematic"
+    }
+  }
+}
