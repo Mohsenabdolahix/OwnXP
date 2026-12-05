@@ -13,9 +13,10 @@ node test_ownxp_modes.cjs
 python3 test_migration_contract.py
 go build .
 ```
-Generated app.html and team.html aren't tracked; build them first. See docs/MVP-01.md for mode acceptance and prior test evidence. Browser and Windows verification remain open.
+Generated app.html and team.html aren't tracked; build them first. See docs/MVP-01.md for mode acceptance and prior test evidence. [Initial CI run](https://github.com/Mohsenabdolahix/OwnXP/actions/runs/47579236680) passed asset generation, mode and migration contract checks, Go tests and build at commit `642daff`. Browser and Windows verification remain open.
 
 ## Project management
+- [OwnXP — MVP Delivery](https://github.com/users/Mohsenabdolahix/projects/1/views/1): private Kanban, priorities and roadmap.
 - [Issues](https://github.com/Mohsenabdolahix/OwnXP/issues): canonical backlog.
 - [Milestones](https://github.com/Mohsenabdolahix/OwnXP/milestones): delivery roadmap.
 - [Project context](docs/PROJECT-CONTEXT.md): decisions, scope and handoff.
