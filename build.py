@@ -8,7 +8,7 @@ def build():
     for family, filename, weight in [('FDVazirmatn','Vazirmatn.woff2','100 900'),('FDLalezar','Lalezar.woff2','400')]:
         b64=base64.b64encode((P/'fonts'/filename).read_bytes()).decode()
         fonts += f'\n@font-face{{font-family:{family};font-style:normal;font-weight:{weight};font-display:swap;src:url(data:font/woff2;base64,{b64}) format("woff2");}}'
-    shared=(P/'personalization.js').read_text()+'\n'+(P/'cinematic.js').read_text()+'\n'+(P/'ownxp-modes.js').read_text()
+    shared=(P/'ownxp-capture.js').read_text()+'\n'+(P/'personalization.js').read_text()+'\n'+(P/'cinematic.js').read_text()+'\n'+(P/'ownxp-modes.js').read_text()
     template=(P/'app.template.html').read_text()
     for lang in ('fa','en'):
         code=(P/f'app-{lang}.js').read_text()

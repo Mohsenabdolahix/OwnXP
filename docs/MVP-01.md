@@ -6,7 +6,7 @@ Base: FocusDesk v0.12. This is an additive prototype increment, not a production
 Open OwnXP-MVP-01-preview.html in a desktop browser. Demo data and a separate localStorage key are used; do not enter sensitive production data. Choose Standard / Beast / Zen. Beast suggests the existing highest-ranked ready task; Zen prefers a ready task already planned today. Mode selection does not modify task priority, timer state or database schema. Sound and notification profiles and full app-wide art direction are deferred.
 
 ## Apply patch
-Copy the five source/test files in this archive into a **copy** of FocusDesk v0.12 source, after reviewing diffs (especially build scripts). Retain the original assets/fonts and Go files. Run `python build.py`, `python build_preview.py`, `node test_ownxp_modes.cjs`, `python test_migration_contract.py`, `go test ./...`. Preview is generated into ../deliverables. Review and integrate manually if your baseline differs.
+Copy the five source/test files in this archive into a **copy** of FocusDesk v0.12 source, after reviewing diffs (especially build scripts). Retain the original assets/fonts and Go files. Run `python build.py`, `python build_preview.py`, `node test_ownxp_modes.cjs`, `python test_migration_contract.py`, `go test ./...`. Preview is generated into `deliverables/OwnXP-MVP-01-preview.html`. Review and integrate manually if your baseline differs.
 
 ## Checks completed
 - Node mode unit test (mocked UI/persistence): PASS — default, persisted snapshot, suggestions, timer unchanged, rollback on save failure and invalid mode.

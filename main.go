@@ -22,9 +22,13 @@ import (
 //go:embed app.html seed.json team.html
 var assets embed.FS
 
-const addr = "127.0.0.1:48763"
-const origin = "http://" + addr
-const maxBody = 16 << 20
+const defaultAddr = "127.0.0.1:48763"
+const defaultOrigin = "http://" + defaultAddr
+const maxBody int64 = 16 << 20
+
+var listenAddr = defaultAddr
+var appOrigin = defaultOrigin
+var allowedHosts = map[string]bool{defaultAddr: true, "localhost:48763": true}
 
 var mu sync.Mutex
 var notifyMu sync.Mutex
@@ -34,6 +38,120 @@ var prefix string
 var dir string
 var stop = make(chan struct{})
 var stopOnce sync.Once
+
+func envAny(keys ...string) string {
+	for _, key := range keys {
+		if value := strings.TrimSpace(os.Getenv(key)); value != "" {
+			return value
+		}
+	}
+	return ""
+}
+
+func configureRuntime() {
+	address := envAny("OWNXP_ADDR", "FOCUSDESK_ADDR")
+	if address != "" {
+		listenAddr = address
+	} else if port := envAny("PORT", "OWNXP_PORT"); port != "" && !strings.Contains(port, ":") {
+		listenAddr = ":" + port
+	}
+
+	hosts := map[string]bool{}
+	for _, host := range strings.Split(envAny("OWNXP_ALLOWED_HOSTS", "FOCUSDESK_ALLOWED_HOSTS"), ",") {
+		if host = strings.ToLower(strings.TrimSpace(host)); host != "" {
+			hosts[host] = true
+		}
+	}
+	if len(hosts) == 0 {
+		hosts[defaultAddr] = true
+		hosts["localhost:48763"] = true
+		if isLoopbackAddress(listenAddr) {
+			hosts[strings.ToLower(listenAddr)] = true
+		} else if strings.HasPrefix(listenAddr, ":") {
+			port := strings.TrimPrefix(listenAddr, ":")
+			hosts["127.0.0.1:"+port] = true
+			hosts["localhost:"+port] = true
+		}
+	}
+	allowedHosts = hosts
+
+	if origin := envAny("OWNXP_ORIGIN", "FOCUSDESK_ORIGIN"); origin != "" {
+		appOrigin = strings.TrimRight(origin, "/")
+	} else if isLoopbackAddress(listenAddr) {
+		appOrigin = "http://" + listenAddr
+	} else {
+		// A public deployment should set OWNXP_ORIGIN explicitly.
+		appOrigin = ""
+	}
+}
+
+func hostAllowed(r *http.Request) bool {
+	host := strings.ToLower(strings.TrimSpace(r.Host))
+	return host != "" && (allowedHosts[host] || allowedHosts["*"])
+}
+
+func localOnlyHosts() bool {
+	if len(allowedHosts) == 0 || allowedHosts["*"] {
+		return false
+	}
+	for host := range allowedHosts {
+		if !isLocalHost(host) {
+			return false
+		}
+	}
+	return true
+}
+
+func isLocalHost(value string) bool {
+	host := strings.TrimSpace(value)
+	if parsed, _, err := net.SplitHostPort(host); err == nil {
+		host = parsed
+	}
+	host = strings.Trim(strings.ToLower(host), "[]")
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+func isLoopbackAddress(address string) bool {
+	host, _, err := net.SplitHostPort(strings.TrimSpace(address))
+	if err != nil {
+		return false
+	}
+	return isLocalHost(host)
+}
+
+func originAllowed(r *http.Request) bool {
+	requestOrigin := strings.TrimSpace(r.Header.Get("Origin"))
+	if requestOrigin == "" {
+		return true
+	}
+	if appOrigin != "" {
+		return requestOrigin == appOrigin
+	}
+	scheme := "http"
+	if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
+		scheme = "https"
+	}
+	return requestOrigin == scheme+"://"+r.Host
+}
+
+func validSessionKey(key string) bool {
+	if len(key) < 16 || len(key) > 128 {
+		return false
+	}
+	for _, r := range key {
+		if !(r >= 'a' && r <= 'z') &&
+			!(r >= 'A' && r <= 'Z') &&
+			!(r >= '0' && r <= '9') &&
+			r != '-' && r != '_' {
+			return false
+		}
+	}
+	return true
+}
 
 type state struct {
 	Revision int64           `json:"revision"`
@@ -136,12 +254,18 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("X-Frame-Options", "DENY")
-	if r.Host != addr || !strings.HasPrefix(r.URL.Path, prefix) {
+	w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
+	if r.URL.Path == "/healthz" {
+		writeJSON(w, map[string]any{"ok": true, "app": "OwnXP"})
+		return
+	}
+	if !hostAllowed(r) || !strings.HasPrefix(r.URL.Path, prefix) {
 		http.NotFound(w, r)
 		return
 	}
 	route := strings.TrimPrefix(r.URL.Path, prefix)
-	if r.Method != "GET" && (r.Header.Get("X-FocusDesk") != "1" || r.Header.Get("Origin") != origin) {
+	if r.Method != "GET" && (r.Header.Get("X-FocusDesk") != "1" || !originAllowed(r)) {
 		http.Error(w, "Forbidden", 403)
 		return
 	}
@@ -231,7 +355,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, map[string]int64{"revision": rev})
 	case route == "api/test-reminder" && r.Method == "POST":
-		if !startNotice("FocusDesk", "Test reminder — یادآوری آزمایشی", nil) {
+		if !startNotice("OwnXP", "Test reminder — یادآوری آزمایشی", nil) {
 			http.Error(w, "Reminder already open", 409)
 			return
 		}
@@ -288,7 +412,7 @@ func scanReminders() {
 			if f.Phase != "work" {
 				msg = "Break complete. Ready for the next focus session.\nزمان استراحت تمام شد."
 			}
-			if startNotice("FocusDesk • Pomodoro", msg, func() {
+			if startNotice("OwnXP • Pomodoro", msg, func() {
 				mu.Lock()
 				defer mu.Unlock()
 				if e := db.exec("INSERT OR IGNORE INTO delivered VALUES(" + sqlText(key) + ",datetime('now'));"); e != nil {
@@ -312,7 +436,7 @@ func scanReminders() {
 		if e != nil || len(row) > 0 {
 			continue
 		}
-		startNotice("FocusDesk • Reminder", t.Title+"\n"+t.ID, func() {
+		startNotice("OwnXP • Reminder", t.Title+"\n"+t.ID, func() {
 			mu.Lock()
 			defer mu.Unlock()
 			if e := db.exec("INSERT OR IGNORE INTO delivered VALUES(" + sqlText(key) + ",datetime('now'));"); e != nil {
@@ -331,45 +455,63 @@ func main() {
 	}
 	if e := run(); e != nil {
 		log.Print(e)
-		showNotice("FocusDesk", e.Error())
+		showNotice("OwnXP", e.Error())
 		os.Exit(1)
 	}
 }
 func run() error {
+	configureRuntime()
+	sessionKey := envAny("OWNXP_SESSION_KEY", "FOCUSDESK_SESSION_KEY")
+	if !isLoopbackAddress(listenAddr) {
+		if envAny("OWNXP_ALLOW_PUBLIC", "FOCUSDESK_ALLOW_PUBLIC") != "1" {
+			return errors.New("Public binding is disabled. Set OWNXP_ALLOW_PUBLIC=1 only behind HTTPS and a configured host/origin.")
+		}
+		if !validSessionKey(sessionKey) {
+			return errors.New("Public binding requires a valid OWNXP_SESSION_KEY with 16-128 URL-safe characters.")
+		}
+		if envAny("OWNXP_ALLOWED_HOSTS", "FOCUSDESK_ALLOWED_HOSTS") == "" || appOrigin == "" {
+			return errors.New("Public binding requires OWNXP_ALLOWED_HOSTS and OWNXP_ORIGIN.")
+		}
+		if !strings.HasPrefix(strings.ToLower(appOrigin), "https://") && !localOnlyHosts() {
+			return errors.New("Public deployment requires OWNXP_ORIGIN=https://...; HTTP is allowed only for localhost bindings.")
+		}
+	}
 	exe, e := os.Executable()
 	if e != nil {
 		return e
 	}
 	dir = filepath.Join(filepath.Dir(exe), "data")
-	if override := os.Getenv("FOCUSDESK_DATA"); override != "" {
+	if override := envAny("OWNXP_DATA", "FOCUSDESK_DATA"); override != "" {
 		dir = override
 	}
 	if e = os.MkdirAll(dir, 0700); e != nil {
 		return e
 	}
-	f, e := os.OpenFile(filepath.Join(dir, "focusdesk.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600)
+	f, e := os.OpenFile(filepath.Join(dir, "ownxp.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600)
 	if e == nil {
 		defer f.Close()
 		log.SetOutput(f)
 	}
-	listener, e := net.Listen("tcp4", addr)
+	listener, e := net.Listen("tcp4", listenAddr)
 	if e != nil {
-		b, err := os.ReadFile(filepath.Join(dir, "session.txt"))
-		if err == nil && len(b) == 48 {
-			url := origin + "/" + string(b) + "/"
-			client := http.Client{Timeout: 2 * time.Second}
-			r, err := client.Get(url + "api/state")
-			if err == nil {
-				r.Body.Close()
-				if r.StatusCode == 200 {
-					if os.Getenv("FOCUSDESK_NO_BROWSER") == "" {
-						return openBrowser(url)
+		if isLoopbackAddress(listenAddr) {
+			b, err := os.ReadFile(filepath.Join(dir, "session.txt"))
+			if err == nil && validSessionKey(string(b)) {
+				url := "http://" + listenAddr + "/" + string(b) + "/"
+				client := http.Client{Timeout: 2 * time.Second}
+				r, err := client.Get(url + "api/state")
+				if err == nil {
+					r.Body.Close()
+					if r.StatusCode == 200 {
+						if envAny("OWNXP_NO_BROWSER", "FOCUSDESK_NO_BROWSER") == "" {
+							return openBrowser(url)
+						}
+						return nil
 					}
-					return nil
 				}
 			}
 		}
-		return fmt.Errorf("Port 48763 is busy. Stop the other FocusDesk instance or application.")
+		return fmt.Errorf("Address %s is busy or unavailable. Stop the other OwnXP instance or change OWNXP_ADDR/PORT.", listenAddr)
 	}
 	defer listener.Close()
 	if e = setup(); e != nil {
@@ -380,24 +522,33 @@ func run() error {
 	if _, e = rand.Read(token); e != nil {
 		return e
 	}
-	key := hex.EncodeToString(token)
+	key := sessionKey
+	if !validSessionKey(key) {
+		key = hex.EncodeToString(token)
+	}
 	prefix = "/" + key + "/"
 	if e = os.WriteFile(filepath.Join(dir, "session.txt"), []byte(key), 0600); e != nil {
 		return e
 	}
 	defer os.Remove(filepath.Join(dir, "session.txt"))
-	server := &http.Server{Handler: http.HandlerFunc(handler), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: 20 * time.Second}
+	server := &http.Server{Handler: http.HandlerFunc(handler), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	go func() {
 		if e := server.Serve(listener); e != nil && e != http.ErrServerClosed {
 			log.Print(e)
 			stopOnce.Do(func() { close(stop) })
 		}
 	}()
-	log.Print("FocusDesk started on loopback")
-	if os.Getenv("FOCUSDESK_NO_BROWSER") == "" {
-		if e = openBrowser(origin + prefix); e != nil {
+	log.Print("OwnXP started on " + listenAddr)
+	publicOrigin := appOrigin
+	if publicOrigin == "" {
+		publicOrigin = "http://127.0.0.1" + listenAddr[strings.Index(listenAddr, ":"):]
+	}
+	sessionURL := strings.TrimRight(publicOrigin, "/") + prefix
+	log.Print("Session URL: " + sessionURL)
+	if envAny("OWNXP_NO_BROWSER", "FOCUSDESK_NO_BROWSER") == "" && isLoopbackAddress(listenAddr) {
+		if e = openBrowser(sessionURL); e != nil {
 			log.Print(e)
-			showNotice("FocusDesk", "Could not open browser. Open "+origin+prefix)
+			showNotice("OwnXP", "Could not open browser. Open "+sessionURL)
 		}
 	}
 	ticker := time.NewTicker(10 * time.Second)

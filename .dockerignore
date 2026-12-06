@@ -1,0 +1,17 @@
+# .dockerignore
+.git
+.github
+dist
+build
+deliverables
+data
+backups
+*.exe
+*.log
+*.sqlite*
+*.db*
+.env
+.env.*
+workspace.json
+_*.ps1
+*.tmp

@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const src=fs.readFileSync(__dirname+'/ownxp-capture.js','utf8');
+const ctx=vm.createContext({});
+vm.runInContext(src,ctx);
+assert.equal(ctx.fdCaptureKey('  Plan   Tomorrow  '),'plan tomorrow');
+const tasks=[{title:'Plan tomorrow',status:'todo'},{title:'Plan tomorrow',status:'done'},{title:'مرور روزانه',status:'waiting'}];
+assert.equal(ctx.fdHasOpenDuplicate(tasks,'plan tomorrow'),true);
+assert.equal(ctx.fdHasOpenDuplicate(tasks,'  مرور   روزانه  '),true);
+assert.equal(ctx.fdHasOpenDuplicate(tasks,'Plan today'),false);
+assert.equal(ctx.fdHasOpenDuplicate([{title:'Revisit later',status:'done'}],'  revisit later  '),false);
+assert.equal(ctx.fdHasOpenDuplicate(tasks,'  '),false);
+console.log('PASS: capture normalization, open-task duplicate prevention and completed-task re-capture');

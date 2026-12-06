@@ -124,7 +124,7 @@ func beginOAuth(c cloudCredentials, service string) error {
 			code := r.URL.Query().Get("code")
 			if code == "" {
 				finish("", "", "Authorization cancelled", 0)
-				fmt.Fprint(w, "Authorization cancelled. Return to FocusDesk.")
+				fmt.Fprint(w, "Authorization cancelled. Return to OwnXP.")
 				return
 			}
 			form := url.Values{"client_id": {c.Installed.ClientID}, "client_secret": {c.Installed.ClientSecret}, "code": {code}, "code_verifier": {verifier}, "redirect_uri": {redirect}, "grant_type": {"authorization_code"}}
@@ -146,7 +146,7 @@ func beginOAuth(c cloudCredentials, service string) error {
 				return
 			}
 			finish(t.AccessToken, t.Scope, "Connected", t.Expires)
-			fmt.Fprint(w, "Google connection established. Return to FocusDesk and refresh connection status.")
+			fmt.Fprint(w, "Google connection established. Return to OwnXP and refresh connection status.")
 		})
 	})
 	go srv.Serve(l)
@@ -223,7 +223,7 @@ func makeCalendarEvent(t cloudTask, workspaceID, kind string) (map[string]any, e
 	}
 	h := sha256.Sum256([]byte(workspaceID + "|" + t.ID + "|" + kind))
 	id := "fd" + hex.EncodeToString(h[:])
-	return map[string]any{"id": id, "summary": "[FocusDesk] " + t.Title, "description": "FocusDesk task " + t.ID + " • " + kind, "start": map[string]string{"date": date}, "end": map[string]string{"date": day.AddDate(0, 0, 1).Format("2006-01-02")}, "transparency": "transparent", "visibility": "private", "extendedProperties": map[string]any{"private": map[string]string{"focusdeskWorkspace": workspaceID, "focusdeskTask": t.ID, "focusdeskKind": kind}}}, nil
+	return map[string]any{"id": id, "summary": "[OwnXP] " + t.Title, "description": "OwnXP task " + t.ID + " - " + kind, "start": map[string]string{"date": date}, "end": map[string]string{"date": day.AddDate(0, 0, 1).Format("2006-01-02")}, "transparency": "transparent", "visibility": "private", "extendedProperties": map[string]any{"private": map[string]string{"focusdeskWorkspace": workspaceID, "focusdeskTask": t.ID, "focusdeskKind": kind}}}, nil
 }
 func cloudPublish(id, kind string) ([]byte, error) {
 	mu.Lock()
@@ -275,7 +275,7 @@ func backupBody(data []byte) ([]byte, string, error) {
 	if e != nil {
 		return nil, "", e
 	}
-	meta, _ := json.Marshal(map[string]any{"name": "FocusDesk-backup-" + time.Now().UTC().Format("20060102T150405Z") + ".json", "parents": []string{"appDataFolder"}, "mimeType": "application/json"})
+	meta, _ := json.Marshal(map[string]any{"name": "OwnXP-backup-" + time.Now().UTC().Format("20060102T150405Z") + ".json", "parents": []string{"appDataFolder"}, "mimeType": "application/json"})
 	p.Write(meta)
 	p, e = m.CreatePart(textproto.MIMEHeader{"Content-Type": {"application/json"}})
 	if e != nil {

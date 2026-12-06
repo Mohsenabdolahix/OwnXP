@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — 2026-12-06
+- Added provider-neutral Docker and Compose deployment files with persistent `/data` storage.
+- Added explicit public-binding configuration, Host/origin checks, security headers, server timeouts and `/healthz`.
+- Added Docker health monitoring for `/healthz` and CI validation for Compose overlays, source packaging and container smoke routes.
+- Added a Docker volume backup/restore runbook with a disposable restore drill.
+- Windows release verification now requires `OwnXP.exe` and all three supported launchers in the ZIP.
+- Updated packaged Persian/English instructions to use `OwnXP.exe` and the generated `OwnXP-MVP-01-preview.html` name while retaining legacy shortcut identifiers.
+- Windows release artifacts now include the generated offline preview alongside the executable and launchers.
+- The Windows Actions artifact now contains the versioned distributable ZIP instead of a loose executable set.
+- Added bilingual keyboard-accessible Quick Capture with local Inbox tagging, triage fields, an Inbox review view and open-task duplicate prevention.
+- Source packaging now rejects private data, generated workspace assets and non-example environment files.
+- Preserved legacy FocusDesk environment aliases, `X-FocusDesk` request headers and storage/API identifiers while updating visible OwnXP branding.
+- Local verification is limited to static checks in the current environment; Python, Node.js, Go, Docker, Windows runtime and browser execution remain unavailable or unperformed.
+
 ## 0.12 release candidate — 2026-11-29
 - Added explicit SQLite schema metadata and a transactional Schema 1 → 2 migration.
 - Legacy databases receive an automatic `pre-migration-v2` recovery point before metadata advances.

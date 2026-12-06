@@ -56,7 +56,7 @@ try:
         errors=[];network=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('request',lambda r:network.append(r.url) if r.url.startswith(('https:','http:')) else None)
-        preview=Path(os.environ.get('FOCUSDESK_PREVIEW_HTML',project.parent/'deliverables/FocusDesk-v0.12-preview.html')).resolve()
+        preview=Path(os.environ.get('FOCUSDESK_PREVIEW_HTML',project/'deliverables/OwnXP-MVP-01-preview.html')).resolve()
         page.goto(preview.as_uri());page.wait_for_selector('#cc-enter');page.evaluate('document.fonts.ready')
         page.evaluate("fdChange('effects','subtle');fdChange('theme','studio');go('mission')")
         page.select_option('#cc-task','DEMO-02');page.click('#fh-start')

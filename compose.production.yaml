@@ -1,0 +1,7 @@
+services:
+  ownxp:
+    environment:
+      OWNXP_ALLOW_PUBLIC: "1"
+      OWNXP_ALLOWED_HOSTS: ${OWNXP_ALLOWED_HOSTS:?Set OWNXP_ALLOWED_HOSTS to the real public host}
+      OWNXP_ORIGIN: ${OWNXP_ORIGIN:?Set OWNXP_ORIGIN to the exact https origin}
+      OWNXP_SESSION_KEY: ${OWNXP_SESSION_KEY:?Set a random OWNXP_SESSION_KEY}

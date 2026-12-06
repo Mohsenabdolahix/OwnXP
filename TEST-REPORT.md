@@ -1,5 +1,12 @@
 # Validation — FocusDesk 0.11
 
+## OwnXP deployment/release increment — 2026-12-06
+- Static validation passed: `git diff --check`, Quick Capture/Inbox wiring checks, changed-file BOM/NUL and line-ending scan, and tracked private-data filename scan.
+- CI now defines build, mode/capture helper tests, source-package, cross-compiled Windows ZIP, versioned Windows package artifact, Compose config, Docker image and `/healthz`/session smoke checks; these jobs have not run in this local environment.
+- Not run locally: `python build.py`, Node mode/capture tests, migration contract tests, `go test ./...`, `go build .` and `docker build`; Python, Node.js, Go and Docker are unavailable.
+- Windows runtime, browser acceptance, HTTPS reverse-proxy staging and real-domain deployment remain unperformed. Issue #13 remains open for real Windows offline release testing.
+- No real database, workspace data, secret, token or generated HTML artifact was added to the worktree.
+
 Date: 2026-11-28. Tests used temporary isolated databases and fictional fixtures. No user production database was modified.
 
 ## 0.12 release candidate — 2026-11-29

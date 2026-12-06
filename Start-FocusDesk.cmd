@@ -1,3 +1,3 @@
 @echo off
 cd /d "%~dp0"
-start "" "%~dp0FocusDesk.exe"
+start "" "%~dp0OwnXP.exe"

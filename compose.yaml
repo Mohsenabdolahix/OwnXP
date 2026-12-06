@@ -1,0 +1,20 @@
+services:
+  ownxp:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PORT: "8080"
+      OWNXP_DATA: /data
+      OWNXP_NO_BROWSER: "1"
+      OWNXP_ALLOW_PUBLIC: "1"
+      # For local use keep localhost. For tunnel/reverse-proxy set your host/origin.
+      OWNXP_ALLOWED_HOSTS: "localhost:8080,127.0.0.1:8080"
+      OWNXP_ORIGIN: "http://localhost:8080"
+      # Set a long random value before exposing beyond localhost.
+      OWNXP_SESSION_KEY: "change-me-to-a-long-random-secret"
+    volumes:
+      - ownxp_data:/data
+    restart: unless-stopped
+volumes:
+  ownxp_data:

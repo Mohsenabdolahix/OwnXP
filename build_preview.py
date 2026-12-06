@@ -15,5 +15,5 @@ auTeam=function(){return pageHeader(L('فضای تیمی','Team workspace'),L('�
 """
 s=s.replace('init().catch(',extra+'\ninit().catch(')
 s=s.replace('</head>','<style>.fd-preview-banner{border:1px solid var(--line);border-radius:7px;padding:8px 12px;font-size:11px;color:var(--muted);margin:-10px 0 22px;background:var(--panel)}</style></head>')
-out=p.parent/'deliverables';out.mkdir(exist_ok=True);(out/'OwnXP-MVP-01-preview.html').write_text(s)
+out=p/'deliverables';out.mkdir(exist_ok=True);(out/'OwnXP-MVP-01-preview.html').write_text(s)
 print('Preview built')
