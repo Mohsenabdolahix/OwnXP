@@ -2,7 +2,7 @@
 
 ## OwnXP deployment/release increment — 2026-12-06/07
 - Static validation passed: `git diff --check`, Quick Capture/Inbox wiring checks, changed-file BOM/NUL and line-ending scan, and tracked private-data filename scan.
-- GitHub Actions `Baseline checks` passed on `main`: #5 (`980f7c6`), #6 (`f1c8e93`) and #7 (`5843b32`, docs-only) all green (`validate`, `windows-build`, `docker`). Earlier CI failures fixed: #3 (`f8738e0`) failed on `connected.go` int/int64 comparison (fixed by `b68508d`); #4 (`b68508d`) failed on Windows `cp1252` decode in build scripts (fixed by `980f7c6`).
+- GitHub Actions `Baseline checks` passed on `main`: #5 (`980f7c6`), #6 (`f1c8e93`), #7 (`5843b32`, docs-only), #8 (`907eb27`) and #9 (`b6fc4a7`) all green (`validate`, `windows-build`, `docker`). Earlier CI failures fixed: #3 (`f8738e0`) failed on `connected.go` int/int64 comparison (fixed by `b68508d`); #4 (`b68508d`) failed on Windows `cp1252` decode in build scripts (fixed by `980f7c6`).
 - Local runs on 2026-12-07 used portable toolchains unpacked into a temp directory (not committed, not installed system-wide): Python 3.12.10 embeddable, Node.js v22.16.0, Go 1.27.4 (Windows archive SHA-256 verified against the published go.dev checksum). Actual results:
   - `python build.py` → `Built app.html and team.html with offline fonts` (regenerated locally).
   - `node test_ownxp_modes.cjs` → `PASS: mode default, persistence snapshot, priority/today recommendation, active timer unchanged, invalid input and failed-save rollback`.
