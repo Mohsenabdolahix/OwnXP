@@ -22,6 +22,7 @@
   - zero uncaught page errors and zero external network requests in the served app;
   - standalone `deliverables/OwnXP-MVP-01-preview.html` renders offline with zero HTTP requests and no page errors.
 - A disposable Node/Chromium-independent backend restart harness also passed **3/3 checks** on 2026-12-07: the binary built from the earlier repository baseline opened the same isolated SQLite payload as the current packaged binary; the recovery API reported Schema 2; and appearance settings plus an absolute running timer survived stop/start. The separate migration contract test covers the Schema 1 → 2 `pre-migration-v2` recovery-point case.
+- Standalone preview module sweep passed **32/32 view/language checks** on 2026-12-07: 16 views × Persian/English, with no uncaught page errors and no HTTP requests.
 - Not run locally: Docker Compose validation / image build / container `/healthz` smoke (Docker unavailable); `test_release.py` (requires `requests`, `playwright`, a previous release binary and Chromium, none present here).
 - Still unperformed: interactive Windows Edge app-mode, native reminder delivery, audible output, and import/export/rollback clicks with a real user; HTTPS reverse-proxy staging and real-domain deployment. Issue #13 stays open for real Windows offline release testing.
 - No real database, workspace data, secret, token, or generated HTML artifact was added to the worktree; generated `app.html`/`team.html` and `deliverables/` are git-ignored.
