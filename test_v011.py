@@ -12,17 +12,17 @@ try:
  for _ in range(100):
   if (root/'personal/session.txt').exists() and (root/'team/setup-key.txt').exists():break
   time.sleep(.1)
- u='http://127.0.0.1:48763/'+(root/'personal/session.txt').read_text()+'/';t='http://127.0.0.1:48764/'
+ u='http://127.0.0.1:48763/'+(root/'personal/session.txt').read_text(encoding='utf-8')+'/';t='http://127.0.0.1:48764/'
  def call(path,q=None,k='',status=200):
   r=requests.request('GET' if q is None else 'POST',t+'api/'+path,json=q,headers={'Authorization':'Bearer '+k});assert r.status_code==status,(r.status_code,r.text);return r.json() if status==200 else None
- owner=call('create',{'Setup':(root/'team/setup-key.txt').read_text(),'Name':'Owner','Title':'Test workspace'});k=owner['key']
+ owner=call('create',{'Setup':(root/'team/setup-key.txt').read_text(encoding='utf-8'),'Name':'Owner','Title':'Test workspace'});k=owner['key']
  invitation=call('invite',{'Role':'member'},k)['invite'];member=call('join',{'Name':'Member','Invite':invitation});mk=member['key'];call('join',{'Name':'Reuse','Invite':invitation},status=403)
  viewer=call('join',{'Name':'Viewer','Invite':call('invite',{'Role':'viewer'},k)['invite']});call('task',{'Title':'No','Status':'todo'},viewer['key'],403);call('invite',{'Role':'member'},mk,403)
  st=call('task',{'Title':'Test task','Status':'todo','Assignee':member['workspace']['me']['id'],'Due':'2026-12-01'},k)['workspace'];tt=st['tasks'][0];call('task',{**tt,'Status':'doing'},mk);call('task',{**tt,'Status':'done'},k,409)
- other=call('create',{'Setup':(root/'team/setup-key.txt').read_text(),'Name':'Other','Title':'Other workspace'});assert not call('state',k=other['key'])['tasks'];call('state',k='x.y',status=401)
+ other=call('create',{'Setup':(root/'team/setup-key.txt').read_text(encoding='utf-8'),'Name':'Other','Title':'Other workspace'});assert not call('state',k=other['key'])['tasks'];call('state',k='x.y',status=401)
  checks.append('Team invitations, single use, roles, isolation, stale revision conflict')
  blank=requests.get(u+'api/state').json();assert blank['data']['tasks']==[]
- original=json.loads((pathlib.Path(__file__).parent/'demo.json').read_text());original['settings']['appearance']['futurePreference']='keep'
+ original=json.loads((pathlib.Path(__file__).parent/'demo.json').read_text(encoding='utf-8'));original['settings']['appearance']['futurePreference']='keep'
  requests.put(u+'api/state',json={'revision':blank['revision'],'data':original},headers={'Origin':'http://127.0.0.1:48763','X-FocusDesk':'1'}).raise_for_status()
  recovery=requests.get(u+'api/recovery').json();assert recovery['schemaVersion']==2 and recovery['currentRevision']==2
  created=requests.post(u+'api/recovery/create',json={'reason':'manual'},headers={'Origin':'http://127.0.0.1:48763','X-FocusDesk':'1'});created.raise_for_status();point=created.json()
@@ -46,7 +46,7 @@ try:
    return {'status':r.status_code,'data':r.text}
   page.expose_function('testBackend',backend)
   inject='<script>window.fetch=async(path,options={})=>{const r=await window.testBackend(path,options);return new Response(r.data,{status:r.status,headers:{"Content-Type":"application/json"}})};Object.defineProperty(window,"sessionStorage",{value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}});</script>'
-  src=(pathlib.Path(app_html).read_text() if app_html else requests.get(u).text).replace('<head>','<head>'+inject,1)
+  src=(pathlib.Path(app_html).read_text(encoding='utf-8') if app_html else requests.get(u).text).replace('<head>','<head>'+inject,1)
   page.set_content(src);page.wait_for_selector('#nav button');assert page.locator('#nav button').count()==15
   page.evaluate('document.fonts.ready');assert page.evaluate("[...document.fonts].some(f=>f.family==='FDVazirmatn'&&f.status==='loaded')")
   views=['dashboard','tasks','projects','milestones','calendar','planner','gantt','notes','source','settings','focus','assistant','mission','connected','team']

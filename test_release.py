@@ -21,7 +21,7 @@ def start(binary):
     proc=subprocess.Popen([binary],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     for _ in range(100):
         if token.exists():
-            url='http://127.0.0.1:48763/'+token.read_text()+'/'
+            url='http://127.0.0.1:48763/'+token.read_text(encoding='utf-8')+'/'
             try:
                 if requests.get(url+'api/state',timeout=1).ok:return url
             except requests.RequestException:pass
@@ -37,7 +37,7 @@ def put(url,state):
 try:
     url=start(previous);old_state=requests.get(url+'api/state').json();old=old_state['data']
     if not old['tasks']:
-        old=json.loads((project/'demo.json').read_text())
+        old=json.loads((project/'demo.json').read_text(encoding='utf-8'))
         put(url,{'revision':old_state['revision'],'data':old})
     stop()
     url=start(current);state=requests.get(url+'api/state').json();assert state['data']==old
@@ -72,7 +72,7 @@ try:
             page=context.new_page()
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto(preview.as_uri()+('#en' if lang=='en' else ''));page.wait_for_selector('#cc-enter')
-            page.evaluate('(x)=>{data=x;render()}',json.loads((project/'seed.json').read_text()))
+            page.evaluate('(x)=>{data=x;render()}',json.loads((project/'seed.json').read_text(encoding='utf-8')))
             for view in ['dashboard','tasks','projects','milestones','calendar','planner','gantt','notes','source','settings','focus','assistant','mission','connected','team']:
                 page.evaluate('(v)=>go(v)',view)
                 assert page.locator('#main').inner_text().strip(),(lang,view)

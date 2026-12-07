@@ -2,10 +2,11 @@
 
 ## OwnXP deployment/release increment — 2026-12-06
 - Static validation passed: `git diff --check`, Quick Capture/Inbox wiring checks, changed-file BOM/NUL and line-ending scan, and tracked private-data filename scan.
-- CI now defines build, mode/capture helper tests, source-package, cross-compiled Windows ZIP, versioned Windows package artifact, Compose config, Docker image and `/healthz`/session smoke checks; these jobs have not run in this local environment.
-- Not run locally: `python build.py`, Node mode/capture tests, migration contract tests, `go test ./...`, `go build .` and `docker build`; Python, Node.js, Go and Docker are unavailable.
-- Windows runtime, browser acceptance, HTTPS reverse-proxy staging and real-domain deployment remain unperformed. Issue #13 remains open for real Windows offline release testing.
-- No real database, workspace data, secret, token or generated HTML artifact was added to the worktree.
+- GitHub Actions `Baseline checks` #5 (`980f7c6`, `main`) passed: `validate`, `windows-build`, `docker`. Earlier CI failures fixed: #3 (`f8738e0`) failed on `connected.go` int/int64 comparison (fixed by `b68508d`); #4 (`b68508d`) failed on Windows `cp1252` decode in build scripts (fixed by `980f7c6`).
+- CI-covered (not local runtime acceptance): build, mode/capture helper tests, source-package, cross-compiled Windows ZIP, versioned Windows package artifact, Compose config, Docker image, and `/healthz`/session smoke checks.
+- Not run locally: `python build.py`, `node test_ownxp_modes.cjs`, `node test_ownxp_capture.cjs`, `python test_migration_contract.py`, `go test ./...`, `go build .`, `python build_release.py`, Docker Compose/image smoke. Python (Store alias only), Node.js, Go, and Docker are unavailable here. `app.html`/`team.html` were not regenerated locally.
+- Windows runtime/browser acceptance, HTTPS reverse-proxy staging, and real-domain deployment remain unperformed. Issue #13 remains open for real Windows offline release testing.
+- No real database, workspace data, secret, token, or generated HTML artifact was added to the worktree.
 
 Date: 2026-11-28. Tests used temporary isolated databases and fictional fixtures. No user production database was modified.
 

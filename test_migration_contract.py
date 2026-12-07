@@ -11,8 +11,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SOURCE = (ROOT / "migration.go").read_text()
-SEED = json.loads((ROOT / "demo.json").read_text())
+SOURCE = (ROOT / "migration.go").read_text(encoding='utf-8')
+SEED = json.loads((ROOT / "demo.json").read_text(encoding='utf-8'))
 
 
 def migration_sql():
@@ -85,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix="focusdesk-schema2-") as directory:
     assert db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone() == ("2",)
     db.close()
 
-assert 'route == "api/recovery"' in (ROOT / "main.go").read_text()
-assert 'route == "api/recovery/create"' in (ROOT / "main.go").read_text()
-assert 'route == "api/recovery/restore"' in (ROOT / "main.go").read_text()
+assert 'route == "api/recovery"' in (ROOT / "main.go").read_text(encoding='utf-8')
+assert 'route == "api/recovery/create"' in (ROOT / "main.go").read_text(encoding='utf-8')
+assert 'route == "api/recovery/restore"' in (ROOT / "main.go").read_text(encoding='utf-8')
 print("PASS: Schema 1→2 snapshot, forward-only restore revision, before-restore safety point and rollback contract")

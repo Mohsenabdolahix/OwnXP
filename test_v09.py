@@ -5,13 +5,13 @@ try:
  for _ in range(100):
   if (p/'personal/session.txt').exists() and (p/'team/setup-key.txt').exists():break
   time.sleep(.1)
- u='http://127.0.0.1:48763/'+(p/'personal/session.txt').read_text()+'/'; t='http://127.0.0.1:48764/'
+ u='http://127.0.0.1:48763/'+(p/'personal/session.txt').read_text(encoding='utf-8')+'/'; t='http://127.0.0.1:48764/'
  def call(path,q=None,k='',status=200):
   r=requests.request('GET' if q is None else 'POST',t+'api/'+path,json=q,headers={'Authorization':'Bearer '+k});assert r.status_code==status,(r.status_code,r.text);return r.json() if status==200 else None
- owner=call('create',{'Setup':(p/'team/setup-key.txt').read_text(),'Name':'Owner','Title':'Railway pilot'}); k=owner['key']; invite=call('invite',{'Role':'member'},k)['invite']; member=call('join',{'Name':'Operations','Invite':invite}); mk=member['key'];call('join',{'Name':'Reuse','Invite':invite},status=403)
+ owner=call('create',{'Setup':(p/'team/setup-key.txt').read_text(encoding='utf-8'),'Name':'Owner','Title':'Railway pilot'}); k=owner['key']; invite=call('invite',{'Role':'member'},k)['invite']; member=call('join',{'Name':'Operations','Invite':invite}); mk=member['key'];call('join',{'Name':'Reuse','Invite':invite},status=403)
  viewer=call('join',{'Name':'Viewer','Invite':call('invite',{'Role':'viewer'},k)['invite']});vk=viewer['key'];call('task',{'Title':'Nope','Status':'todo'},vk,403);call('invite',{'Role':'member'},mk,403)
  s=call('task',{'Title':'Campaign review','Status':'todo','Assignee':member['workspace']['me']['id'],'Due':'2026-12-01'},k)['workspace'];task=s['tasks'][0]; call('task',{**task,'Status':'doing'},mk);call('task',{**task,'Status':'done'},k,409);call('state',k='x.y',status=401)
- other=call('create',{'Setup':(p/'team/setup-key.txt').read_text(),'Name':'Other','Title':'Private other team'});assert not call('state',k=other['key'])['tasks']; call('state',k=other['workspace']['id']+'.'+k.split('.')[1],status=401)
+ other=call('create',{'Setup':(p/'team/setup-key.txt').read_text(encoding='utf-8'),'Name':'Other','Title':'Private other team'});assert not call('state',k=other['key'])['tasks']; call('state',k=other['workspace']['id']+'.'+k.split('.')[1],status=401)
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox']);errors=[];page=browser.new_page(viewport={'width':1500,'height':1000});page.on('pageerror',lambda e:errors.append(str(e)))
   def backend(path,options):
