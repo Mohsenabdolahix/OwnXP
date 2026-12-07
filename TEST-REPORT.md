@@ -1,12 +1,20 @@
 # Validation — FocusDesk 0.11
 
-## OwnXP deployment/release increment — 2026-12-06
+## OwnXP deployment/release increment — 2026-12-06/07
 - Static validation passed: `git diff --check`, Quick Capture/Inbox wiring checks, changed-file BOM/NUL and line-ending scan, and tracked private-data filename scan.
-- GitHub Actions `Baseline checks` passed on `main`: #5 (`980f7c6`) and #6 (`f1c8e93`) both green (`validate`, `windows-build`, `docker`). Earlier CI failures fixed: #3 (`f8738e0`) failed on `connected.go` int/int64 comparison (fixed by `b68508d`); #4 (`b68508d`) failed on Windows `cp1252` decode in build scripts (fixed by `980f7c6`).
-- CI-covered (not local runtime acceptance): build, mode/capture helper tests, source-package, cross-compiled Windows ZIP, versioned Windows package artifact, Compose config, Docker image, and `/healthz`/session smoke checks.
-- Not run locally: `python build.py`, `node test_ownxp_modes.cjs`, `node test_ownxp_capture.cjs`, `python test_migration_contract.py`, `go test ./...`, `go build .`, `python build_release.py`, Docker Compose/image smoke. Python (Store alias only), Node.js, Go, and Docker are unavailable here. `app.html`/`team.html` were not regenerated locally.
-- Windows runtime/browser acceptance, HTTPS reverse-proxy staging, and real-domain deployment remain unperformed. Issue #13 remains open for real Windows offline release testing.
-- No real database, workspace data, secret, token, or generated HTML artifact was added to the worktree.
+- GitHub Actions `Baseline checks` passed on `main`: #5 (`980f7c6`), #6 (`f1c8e93`) and #7 (`5843b32`, docs-only) all green (`validate`, `windows-build`, `docker`). Earlier CI failures fixed: #3 (`f8738e0`) failed on `connected.go` int/int64 comparison (fixed by `b68508d`); #4 (`b68508d`) failed on Windows `cp1252` decode in build scripts (fixed by `980f7c6`).
+- Local runs on 2026-12-07 used portable toolchains unpacked into a temp directory (not committed, not installed system-wide): Python 3.12.10 embeddable, Node.js v22.16.0, Go 1.27.4 (Windows archive SHA-256 verified against the published go.dev checksum). Actual results:
+  - `python build.py` → `Built app.html and team.html with offline fonts` (regenerated locally).
+  - `node test_ownxp_modes.cjs` → `PASS: mode default, persistence snapshot, priority/today recommendation, active timer unchanged, invalid input and failed-save rollback`.
+  - `node test_ownxp_capture.cjs` → `PASS: capture normalization, open-task duplicate prevention and completed-task re-capture`.
+  - `PYTHONIOENCODING=utf-8 python test_migration_contract.py` → `PASS: Schema 1→2 snapshot, forward-only restore revision, before-restore safety point and rollback contract`.
+  - `go test ./...` → `ok focusdesk 1.151s`.
+  - `go build .` → succeeded (13.4 MB Windows amd64 executable).
+  - `python build_release.py --go <go>` → produced `OwnXP-v0.12-source.zip` (~745 KB) and `OwnXP-v0.12-Windows-x64.zip` (~8.2 MB); the Windows ZIP contains `OwnXP.exe`, `OwnXP-MVP-01-preview.html`, `Start-OwnXP.cmd`, `Start-FocusDesk.cmd`, `Start-Team.cmd`, READMEs, `FONT-NOTICES.txt`, `CHANGELOG.md`, `TEST-REPORT.md`.
+- Live HTTP smoke of the packaged Windows executable (`OwnXP.exe` extracted from the release ZIP, run on `127.0.0.1:48766` with an isolated `OWNXP_DATA`): `/healthz` → `200 {"app":"OwnXP","ok":true}`; session root → `200 text/html` (1,057,075-byte `app.html`); `/<session>/api/state` → `200` with valid state JSON. This confirms the shipped Windows binary starts and serves the session UI/API; it is not a full interactive UI run.
+- Not run locally: Docker Compose validation / image build / container `/healthz` smoke (Docker unavailable); `test_release.py` (requires `requests`, `playwright`, a previous release binary and Chromium, none present here).
+- Windows runtime/browser acceptance (interactive Edge app-mode, native reminders, audible output, fonts, offline flow, import/export, rollback), HTTPS reverse-proxy staging, and real-domain deployment remain unperformed. Issue #13 remains open for real Windows offline release testing.
+- No real database, workspace data, secret, token, or generated HTML artifact was added to the worktree; generated `app.html`/`team.html` and `deliverables/` are git-ignored.
 
 Date: 2026-11-28. Tests used temporary isolated databases and fictional fixtures. No user production database was modified.
 
