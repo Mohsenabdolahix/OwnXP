@@ -11,9 +11,18 @@
   - `go test ./...` → `ok focusdesk 1.151s`.
   - `go build .` → succeeded (13.4 MB Windows amd64 executable).
   - `python build_release.py --go <go>` → produced `OwnXP-v0.12-source.zip` (~745 KB) and `OwnXP-v0.12-Windows-x64.zip` (~8.2 MB); the Windows ZIP contains `OwnXP.exe`, `OwnXP-MVP-01-preview.html`, `Start-OwnXP.cmd`, `Start-FocusDesk.cmd`, `Start-Team.cmd`, READMEs, `FONT-NOTICES.txt`, `CHANGELOG.md`, `TEST-REPORT.md`.
-- Live HTTP smoke of the packaged Windows executable (`OwnXP.exe` extracted from the release ZIP, run on `127.0.0.1:48766` with an isolated `OWNXP_DATA`): `/healthz` → `200 {"app":"OwnXP","ok":true}`; session root → `200 text/html` (1,057,075-byte `app.html`); `/<session>/api/state` → `200` with valid state JSON. This confirms the shipped Windows binary starts and serves the session UI/API; it is not a full interactive UI run.
+- Live HTTP smoke of the packaged Windows executable (`OwnXP.exe` extracted from the release ZIP, run on `127.0.0.1:48766` with an isolated `OWNXP_DATA`): `/healthz` → `200 {"app":"OwnXP","ok":true}`; session root → `200 text/html` (1,057,075-byte `app.html`); `/<session>/api/state` → `200` with valid state JSON.
+- Real headless-browser acceptance on 2026-12-07 (Chromium 131 via Playwright) against the packaged `OwnXP.exe` and the standalone preview — **16/16 checks passed**:
+  - app boots and renders the quick-capture control; bundled offline font (`FDVazirmatn`) is available via `document.fonts`;
+  - Quick Capture adds an Inbox task (count = ۱) with project/priority/next-action fields;
+  - re-capturing the same title (after whitespace/case normalization) is blocked by open-task duplicate prevention (modal stays open, count unchanged);
+  - the captured task survives a full page reload (SQLite backend persistence);
+  - `Done triage` removes the item from Inbox (count = ۰), keeps it as a task, and moves its source from `Inbox` to `Manual`;
+  - Persian and English bundles both render (English via `#en`, Persian default);
+  - zero uncaught page errors and zero external network requests in the served app;
+  - standalone `deliverables/OwnXP-MVP-01-preview.html` renders offline with zero HTTP requests and no page errors.
 - Not run locally: Docker Compose validation / image build / container `/healthz` smoke (Docker unavailable); `test_release.py` (requires `requests`, `playwright`, a previous release binary and Chromium, none present here).
-- Windows runtime/browser acceptance (interactive Edge app-mode, native reminders, audible output, fonts, offline flow, import/export, rollback), HTTPS reverse-proxy staging, and real-domain deployment remain unperformed. Issue #13 remains open for real Windows offline release testing.
+- Still unperformed: interactive Windows Edge app-mode, native reminder delivery, audible output, and import/export/rollback clicks with a real user; HTTPS reverse-proxy staging and real-domain deployment. Issue #13 stays open for real Windows offline release testing.
 - No real database, workspace data, secret, token, or generated HTML artifact was added to the worktree; generated `app.html`/`team.html` and `deliverables/` are git-ignored.
 
 Date: 2026-11-28. Tests used temporary isolated databases and fictional fixtures. No user production database was modified.
