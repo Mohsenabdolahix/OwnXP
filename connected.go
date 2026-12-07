@@ -181,7 +181,7 @@ func googleRequest(method, endpoint, contentType string, payload io.Reader, scop
 	}
 	defer res.Body.Close()
 	b, e := io.ReadAll(io.LimitReader(res.Body, maxBody+1))
-	if e != nil || len(b) > maxBody {
+	if e != nil || int64(len(b)) > maxBody {
 		return nil, 502, errors.New("Invalid or oversized response")
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
