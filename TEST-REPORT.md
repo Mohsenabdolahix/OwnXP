@@ -1,5 +1,15 @@
 # Validation — FocusDesk 0.11
 
+## Pages preview + issue #14 closure — 2026-12-14
+- GitHub Pages was enabled with **Source: GitHub Actions**; `.github/workflows/pages.yml` (commit `c3e9d03`) is the deploy workflow.
+- Public preview is live at `https://mohsenabdolahix.github.io/OwnXP/`: HTTP `200 text/html`, 1,063,302 bytes, generated offline app (not the source tree).
+- Real headless Chromium load of the public site: title `OwnXP`, Quick Capture control present (`#cc-enter` + `.fd-quick-capture`), zero console errors, no cross-origin network requests.
+- Issue #14 received the implementation/test evidence comment and was closed as completed; project automation moved it from Backlog to Done.
+- This is static preview hosting only: capture/triage against the preview uses browser storage, not the Go/SQLite backend.
+- Public backend attempt (not a deployment): Cloudflare Quick Tunnel 2026.12.0 created and registered a tunnel, but the public edge returned 1033/520 and reset the connection mid-response. On a second quick tunnel, public `GET /healthz` returned `200 {"app":"OwnXP","ok":true}`, while the 1,057,075-byte session root failed with 520.
+- A free localhost.run SSH tunnel also exposed the real Go backend over HTTPS: public `/healthz` returned `200 {"app":"OwnXP","ok":true}` (26 bytes, 3.74 s), but the session root stalled at 14,752 of 1,057,075 bytes after 120 s under free-tier throttling, then the SSH session reset (`502 No tunnel here`). No full browser acceptance over a public backend was possible.
+- Conclusion: no durable public backend is claimed. Static GitHub Pages is the only working free host; Docker/reverse-proxy staging still needs a provider account and remains documented in `docs/DEPLOYMENT.md`.
+
 ## OwnXP deployment/release increment — 2026-12-06/07
 - Static validation passed: `git diff --check`, Quick Capture/Inbox wiring checks, changed-file BOM/NUL and line-ending scan, and tracked private-data filename scan.
 - GitHub Actions `Baseline checks` passed on `main`: #5 (`980f7c6`), #6 (`f1c8e93`), #7 (`5843b32`, docs-only), #8 (`907eb27`) and #9 (`b6fc4a7`) all green (`validate`, `windows-build`, `docker`). Earlier CI failures fixed: #3 (`f8738e0`) failed on `connected.go` int/int64 comparison (fixed by `b68508d`); #4 (`b68508d`) failed on Windows `cp1252` decode in build scripts (fixed by `980f7c6`).
