@@ -3,7 +3,8 @@
 ## Pages preview + issue #14 closure — 2026-12-14
 - GitHub Pages was enabled with **Source: GitHub Actions**; `.github/workflows/pages.yml` (commit `c3e9d03`) is the deploy workflow.
 - Public preview is live at `https://mohsenabdolahix.github.io/OwnXP/`: HTTP `200 text/html`, 1,063,302 bytes, generated offline app (not the source tree).
-- Real headless Chromium load of the public site: title `OwnXP`, Quick Capture control present (`#cc-enter` + `.fd-quick-capture`), zero console errors, no cross-origin network requests.
+- Real headless Chromium load of the public site: title `OwnXP`, Quick Capture control present (`#cc-enter` + `.fd-quick-capture`), zero console errors, no cross-origin network requests (only the document and inline `data:` fonts).
+- Live Pages interaction: Quick Capture saved a task with priority `P1` and a next action as `source: 'Inbox'`; it survived a full reload; `Done triage` moved it to `source: 'Manual'`; the test task was then removed and the store returned to its prior 7 tasks.
 - Issue #14 received the implementation/test evidence comment and was closed as completed; project automation moved it from Backlog to Done.
 - This is static preview hosting only: capture/triage against the preview uses browser storage, not the Go/SQLite backend.
 - Public backend attempt (not a deployment): Cloudflare Quick Tunnel 2026.12.0 created and registered a tunnel, but the public edge returned 1033/520 and reset the connection mid-response. On a second quick tunnel, public `GET /healthz` returned `200 {"app":"OwnXP","ok":true}`, while the 1,057,075-byte session root failed with 520.
