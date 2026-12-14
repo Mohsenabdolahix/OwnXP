@@ -1,5 +1,15 @@
 # Validation — FocusDesk 0.11
 
+## Temporary GitHub Codespaces backend staging — 2026-12-14
+- A GitHub Codespaces session on `main` (commit `166fc9e`) was used as a temporary public HTTPS backend. No provider account, token, database or secret was added to the repository.
+- Runtime in the codespace: Go 1.27.3 and Python 3.14.2. `python3 build.py` built `app.html` and `team.html`; `go build -o /tmp/ownxp .` succeeded.
+- The Go server bound to `127.0.0.1:8080`; Codespaces forwarded the port over HTTPS and the port was set to **Public**. Public `GET /healthz` returned `200 {"app":"OwnXP","ok":true}`; the full session page loaded with title `OwnXP` and the Quick Capture control.
+- Live capture over the public HTTPS URL: a task with priority `P1` and a next action was saved as `source: 'Inbox'` (revision 1→2); capturing the same title again was blocked by duplicate prevention and created no record; after a full reload the task remained; `Done triage` changed its source to `Manual` (revision 2→3).
+- Backend restart: the server process was stopped and restarted against the same `OWNXP_DATA`; revision 3 and the task were still present.
+- Recovery drill: created recovery point id `1` at revision 3, mutated the task (revision 4), restored the point (revision 5) and verified the original title returned. The test task was then removed; final revision 6, task count 0.
+- Codespaces caveat: the port proxy rewrites `Host` and `Origin` to `http://localhost:8080` while adding `X-Forwarded-*` headers. This staging instance therefore used `OWNXP_ALLOWED_HOSTS=localhost:8080,127.0.0.1:8080` and `OWNXP_ORIGIN=http://localhost:8080`. This is a temporary Codespaces-specific workaround, not the recommended production reverse-proxy configuration. The session key is a capability URL and was not committed.
+- The codespace stops after idle time; the public URL and access key are intentionally not stored in this repository. This is temporary staging, not a durable deployment.
+
 ## Pages preview + issue #14 closure — 2026-12-14
 - GitHub Pages was enabled with **Source: GitHub Actions**; `.github/workflows/pages.yml` (commit `c3e9d03`) is the deploy workflow.
 - Public preview is live at `https://mohsenabdolahix.github.io/OwnXP/`: HTTP `200 text/html`, 1,063,302 bytes, generated offline app (not the source tree).
@@ -9,7 +19,7 @@
 - This is static preview hosting only: capture/triage against the preview uses browser storage, not the Go/SQLite backend.
 - Public backend attempt (not a deployment): Cloudflare Quick Tunnel 2026.12.0 created and registered a tunnel, but the public edge returned 1033/520 and reset the connection mid-response. On a second quick tunnel, public `GET /healthz` returned `200 {"app":"OwnXP","ok":true}`, while the 1,057,075-byte session root failed with 520.
 - A free localhost.run SSH tunnel also exposed the real Go backend over HTTPS: public `/healthz` returned `200 {"app":"OwnXP","ok":true}` (26 bytes, 3.74 s), but the session root stalled at 14,752 of 1,057,075 bytes after 120 s under free-tier throttling, then the SSH session reset (`502 No tunnel here`). No full browser acceptance over a public backend was possible.
-- Conclusion: no durable public backend is claimed. Static GitHub Pages is the only working free host; Docker/reverse-proxy staging still needs a provider account and remains documented in `docs/DEPLOYMENT.md`.
+- Conclusion: static GitHub Pages is the only working free static host. The temporary Codespaces backend above did serve the real Go/SQLite app over public HTTPS for acceptance, but no durable public backend is claimed; Docker/reverse-proxy staging still needs a provider account and remains documented in `docs/DEPLOYMENT.md`.
 
 ## OwnXP deployment/release increment — 2026-12-06/07
 - Static validation passed: `git diff --check`, Quick Capture/Inbox wiring checks, changed-file BOM/NUL and line-ending scan, and tracked private-data filename scan.
@@ -35,7 +45,7 @@
 - A disposable Node/Chromium-independent backend restart harness also passed **3/3 checks** on 2026-12-07: the binary built from the earlier repository baseline opened the same isolated SQLite payload as the current packaged binary; the recovery API reported Schema 2; and appearance settings plus an absolute running timer survived stop/start. The separate migration contract test covers the Schema 1 → 2 `pre-migration-v2` recovery-point case.
 - Standalone preview module sweep passed **32/32 view/language checks** on 2026-12-07: 16 views × Persian/English, with no uncaught page errors and no HTTP requests.
 - Not run locally: Docker Compose validation / image build / container `/healthz` smoke (Docker unavailable); the repository's Python `test_release.py` harness (Python `requests`/Playwright bindings were not installed). Equivalent isolated Node backend restart and Playwright browser checks passed as recorded above.
-- Still unperformed: interactive Windows Edge app-mode, native reminder delivery, audible output, and import/export/rollback clicks with a real user; HTTPS reverse-proxy staging and real-domain deployment. Issue #13 stays open for real Windows offline release testing.
+- Still unperformed: interactive Windows Edge app-mode, native reminder delivery, audible output, and import/export/rollback clicks with a real user; durable/reverse-proxy HTTPS staging and real-domain deployment. Issue #13 stays open for real Windows offline release testing.
 - No real database, workspace data, secret, token, or generated HTML artifact was added to the worktree; generated `app.html`/`team.html` and `deliverables/` are git-ignored.
 
 Date: 2026-11-28. Tests used temporary isolated databases and fictional fixtures. No user production database was modified.
