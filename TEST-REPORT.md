@@ -15,7 +15,7 @@
 
 ## Pages preview + issue #14 closure — 2026-12-14
 - GitHub Pages was enabled with **Source: GitHub Actions**; `.github/workflows/pages.yml` (commit `c3e9d03`) is the deploy workflow.
-- The first two `Preview site` runs for `737e5a0` failed because a re-run left two artifacts named `github-pages`. After deleting the duplicate artifacts, re-run attempt 3 succeeded; `Baseline checks` for the same commit was also green.
+- Artifact propagation was flaky for both `737e5a0` and `6e363b4`: `Preview site` alternately reported `Found 0 artifact(s)` and `Multiple artifacts named "github-pages" ... Artifact count is 2`. After deleting all stale `github-pages` artifacts before a re-run, `737e5a0` succeeded on attempt 3 and `6e363b4` succeeded on attempt 4. `Baseline checks` was green for both commits.
 - Public preview is live at `https://mohsenabdolahix.github.io/OwnXP/`: HTTP `200 text/html`, 1,063,302 bytes, generated offline app (not the source tree).
 - Real headless Chromium load of the public site: title `OwnXP`, Quick Capture control present (`#cc-enter` + `.fd-quick-capture`), zero console errors, no cross-origin network requests (only the document and inline `data:` fonts).
 - Live Pages interaction: Quick Capture saved a task with priority `P1` and a next action as `source: 'Inbox'`; it survived a full reload; `Done triage` moved it to `source: 'Manual'`; the test task was then removed and the store returned to its prior 7 tasks.
