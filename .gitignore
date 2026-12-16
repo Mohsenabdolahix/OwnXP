@@ -12,6 +12,8 @@ __pycache__/
 .env
 .env.*
 /data/
+/.staging-data/
+/.project-graph/
 /backups/
 /workspace.json
 !.env.example

@@ -80,6 +80,37 @@ location / {
 
 Keep certificate issuance, renewal and the `server_name`/domain block in the provider's configuration.
 
+## Temporary GitHub Codespaces staging
+
+GitHub Codespaces can serve the real Go/SQLite backend over HTTPS for short-lived acceptance testing. This is **temporary staging, not production hosting**.
+
+1. Open the repository in a codespace and build the embedded HTML and server:
+
+   ```sh
+   python3 build.py
+   go build -o /tmp/ownxp .
+   ```
+
+2. Generate a URL-safe session key and keep it out of Git. Start the server on loopback:
+
+   ```sh
+   key="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+   OWNXP_ADDR=127.0.0.1:8080 \
+   OWNXP_DATA=/workspaces/OwnXP/.staging-data \
+   OWNXP_NO_BROWSER=1 \
+   OWNXP_SESSION_KEY="$key" \
+   OWNXP_ALLOWED_HOSTS="localhost:8080,127.0.0.1:8080" \
+   OWNXP_ORIGIN="http://localhost:8080" \
+   nohup /tmp/ownxp >/tmp/ownxp-staging.log 2>&1 &
+   echo "https://${CODESPACE_NAME}-8080.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}/${key}/"
+   ```
+
+3. In the Ports panel, set port `8080` to **Public** and open the printed session URL.
+
+Codespaces rewrites the forwarded `Host` and `Origin` to `http://localhost:8080` and supplies `X-Forwarded-*` headers. That is why this staging command uses a loopback origin instead of the public hostname. Do not copy this origin configuration to a production reverse proxy; use the HTTPS host/origin settings described above. The session key is a capability URL, so never commit it or paste it into a public issue.
+
+The codespace stops after idle time and its disk is not a durable backup target. Export a JSON backup before stopping, and use a real provider with a persistent volume for anything beyond acceptance testing.
+
 ## Before public multi-user launch
 
 The following are still required:
