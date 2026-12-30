@@ -25,6 +25,8 @@ jobs:
       - run: go build .
       - name: Synthetic legacy archive recovery over compiled backend
         run: python3 test_legacy_archive_runtime.py --binary ./focusdesk
+      - name: Real Chromium on compiled OwnXP loopback app
+        run: node test_browser_runtime.cjs ./focusdesk "$(command -v google-chrome)"
 
   windows-build:
     runs-on: windows-latest
