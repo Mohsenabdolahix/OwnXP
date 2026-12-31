@@ -45,6 +45,25 @@ jobs:
       - run: python build_release.py
       - name: Synthetic archive recovery using packaged Windows executable
         run: python test_legacy_archive_runtime.py --windows-zip deliverables/OwnXP-v0.12-Windows-x64.zip
+      - name: Real Chromium on packaged Windows OwnXP executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $chrome = @(
+            "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+            "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe"
+          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $chrome) { throw 'Installed Chrome executable not found' }
+          $extract = Join-Path $env:RUNNER_TEMP ("ownxp-browser-package-" + [guid]::NewGuid().ToString("N"))
+          try {
+            Expand-Archive -LiteralPath deliverables/OwnXP-v0.12-Windows-x64.zip -DestinationPath $extract
+            $exe = Join-Path $extract "OwnXP.exe"
+            if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Packaged OwnXP.exe not found' }
+            node test_browser_runtime.cjs $exe $chrome
+            if ($LASTEXITCODE -ne 0) { throw "Windows browser smoke failed with exit $LASTEXITCODE" }
+          } finally {
+            if (Test-Path -LiteralPath $extract) { Remove-Item -LiteralPath $extract -Recurse -Force }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: OwnXP-windows-x64
